@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = '2026.12.01'
+VERSION = '1.0.1'
 SCHEMA = 'scDenoFuse-output-v1'
 PACKAGE = Path(__file__).resolve().parents[2]
 LOG_NAMES = ('threshold_summary.tsv', 'reuse_manifest.tsv', 'Allresult.selection_status.tsv')
