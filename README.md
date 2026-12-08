@@ -11,9 +11,11 @@ git clone https://github.com/gwmHIT/scDenoFuse.git
 cd scDenoFuse
 conda create -n scdenofuse --override-channels \
   -c conda-forge -c bioconda --strict-channel-priority \
-  python=3.9 star=2.7.11b samtools bedtools r-base numpy pysam pyensembl
+  python=3.11 star=2.7.11b samtools bedtools r-base numpy pysam \
+  pyensembl=2.6.7 gtfparse=2.9.1 datacache=1.5.0 polars=0.20.31
 conda activate scdenofuse
-python scDenoFuse.py --help
+python -c "import pyensembl, pysam, numpy; print('Python dependencies OK')"
+python scDenoFuse.py --version
 ```
 
 ## Usage
@@ -45,7 +47,15 @@ awk -F '\t' 'BEGIN {OFS="\t"} !/^#/ && NF >= 5 {print $1,$2,$3,$5}' umap.tsv > m
 python scDenoFuse.py Rename -i fastq/
 ```
 
-This renames files **in place**, assigning consecutive cell numbers in filename order. For example, the first pair becomes `1_1.fastq.gz` and `1_2.fastq.gz`. Save `fastq/RenameList.txt` to match cell numbers in the results to original sample names. Skip this step for already numbered pairs. To restore the names after analysis, run `python scDenoFuse.py RestoreName -i fastq/`.
+This renames the original FASTQs **in place**, assigning consecutive cell numbers in filename order. For example, the first pair becomes `1_1.fastq.gz` and `1_2.fastq.gz`. Skip this step for already numbered pairs.
+
+If you used `Rename`, leave `fastq/RenameList.txt` in place until the analysis finishes. To restore the original filenames, run:
+
+```bash
+python scDenoFuse.py RestoreName -i fastq/
+```
+
+After restoration, archive `RenameList.txt` with your results. It links numeric cell IDs to the original sample names. Move it out of the FASTQ directory before using `Rename` there again.
 
 ### 2. Run scDenoFuse
 
@@ -90,3 +100,32 @@ Both tables are tab-separated. Different breakpoints for the same gene pair are 
 | `Pvalue` | Model P-value |
 
 `Result.full.txt` adds two pairs of lists. `SupportingCells` and `SplitReadCountsByCell` give the cells and split-read counts for this breakpoint. `SpanningCells` and `SpanningReadCountsByCell` give the cells and spanning-fragment counts for the gene pair. Counts follow the order of their corresponding cell list.
+
+## Quick demo
+
+From the repository root, activate the environment and unpack the [demo archive](demo/demo_inputs.tar.gz) into a new directory:
+
+```bash
+conda activate scdenofuse
+mkdir scdenofuse-demo-run && tar -xzf demo/demo_inputs.tar.gz -C scdenofuse-demo-run
+```
+
+The step-by-step commands are in `scdenofuse-demo-run/run_demo.sh`
+([view the script](demo/run_demo.sh)). Starting from the repository root, paste
+its commands into the same terminal one at a time, or run them all at once:
+
+```bash
+bash scdenofuse-demo-run/run_demo.sh
+```
+
+The archive contains 20 sample-named FASTQ pairs, a synthetic genome FASTA,
+a GTF annotation, and a four-column mappability file. Use the `mappability.tsv`
+included in the archive when running the demo. The script builds the STAR index
+with settings for a small genome, builds the scDenoFuse reference, and numbers
+the FASTQs. It then runs the full workflow
+with two threads and calls `Clean` to remove `output/work/`. Skip the `Clean`
+line when running manually if you want to keep the alignments.
+
+Expect **10 fusion calls** in `scdenofuse-demo-run/output/Result.abridged.txt`.
+The detailed table `output/Result.full.txt` and the cell-to-sample map
+`fastq/RenameList.txt` are retained after cleanup.
