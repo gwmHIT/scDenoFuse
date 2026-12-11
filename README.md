@@ -119,8 +119,10 @@ bash scdenofuse-demo-run/run_demo.sh
 ```
 
 The archive contains 20 sample-named FASTQ pairs, a synthetic genome FASTA,
-a GTF annotation, and a four-column mappability file. Use the `mappability.tsv`
-included in the archive when running the demo. The script builds the STAR index
+a GTF annotation, and a four-column mappability file. Fusion labels use real
+human gene symbols such as `BCR--ABL1` and `EWSR1--FLI1`. The reads and
+breakpoint coordinates are synthetic. Use the `mappability.tsv` included in
+the archive when running the demo. The script builds the STAR index
 with settings for a small genome, builds the scDenoFuse reference, and numbers
 the FASTQs. It then runs the full workflow
 with two threads and calls `Clean` to remove `output/work/`. Skip the `Clean`
